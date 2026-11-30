@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+main { min-width:0 }
+.filters,.tool-grid { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0 }
+.filters label,th,dt { text-transform:capitalize }
+.filters label { display:grid; gap:4px }
+.filters select,.filters input { background:#0c1726; border:1px solid #405372; padding:8px; border-radius:5px }
+button[aria-pressed=true] { background:#23446e }
+table { width:100%; border-collapse:collapse; margin-top:18px; font-size:14px }
+th,td { text-align:left; padding:12px 8px; border-bottom:1px solid #293950 }
+.chip { border-radius:20px; padding:3px 8px; background:#233248; font-size:12px }
+.LOW,.PUBLIC { color:#80e3af }.MEDIUM,.INTERNAL { color:#96bfff }.HIGH,.CONFIDENTIAL { color:#ffd786 }.CRITICAL,.RESTRICTED { color:#ffa6a9 }
+.module dd { margin-left:auto }
+.tool-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)) }
+.tool-grid .panel { margin:0 }
+
 :root { color-scheme:dark; font-family:Inter,"Segoe UI",sans-serif; color:#e4ecfa; background:#09111f; --allow:#6ee7ac; --block:#ff9198; --pending:#f3c778 }
 .shell { display:grid; grid-template-columns:240px 1fr; min-height:100vh }
 aside { padding:28px 16px; display:flex; flex-direction:column; background:#101a2a; border-right:1px solid #27354b }

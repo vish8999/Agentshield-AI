@@ -22,5 +22,6 @@ def test_system_status():
     assert response.status_code == 200
     assert response.json() == {
         "backend": "running", "ai_agent": "not_implemented",
-        "security_gateway": "not_implemented", "database": "not_implemented",
+        "security_gateway": "not_implemented", "database": "connected",
+        "tool_registry": "ready", "approval_workflow": "not_implemented",
     }
