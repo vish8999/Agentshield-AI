@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme:dark; font-family:Inter,"Segoe UI",sans-serif; color:#e4ecfa; background:#09111f; --allow:#6ee7ac; --block:#ff9198; --pending:#f3c778 }
+.shell { display:grid; grid-template-columns:240px 1fr; min-height:100vh }
+aside { padding:28px 16px; display:flex; flex-direction:column; background:#101a2a; border-right:1px solid #27354b }
+.brand,.row,.actions,nav a,button,.actions a { display:flex; align-items:center; gap:12px }
+.brand { font-weight:700; font-size:20px; padding:0 8px 36px }
+.brand svg,.row svg,.eyebrow,.actions a { color:#82adff }
+nav { display:grid; gap:5px }
+nav a { color:#a5b4ca; padding:11px 13px; border-radius:6px }
+nav a.active,nav a:hover { background:#1c3251; color:#bad4ff }
+.version { color:#93a4be; margin-top:auto; padding:28px 12px 0 }
+header { padding:20px clamp(20px,5vw,72px); border-bottom:1px solid #243147; font-size:14px }
+header span { color:#62728c; margin:0 8px }
+.content { max-width:1080px; padding:clamp(24px,5vw,72px) }
+h1 { font-size:clamp(32px,5vw,54px); font-weight:650; letter-spacing:-.045em }
+h2 { font-weight:600; font-size:18px }
+p { color:#adbbcf; margin:8px 0 }
+.eyebrow { font:12px monospace; text-transform:uppercase; letter-spacing:.14em }
+.panel { margin-top:24px; padding:24px; border:1px solid #293950; background:#111d2e; border-radius:12px }
+.row,.actions { flex-wrap:wrap }
+.badge,.module small { margin-left:auto; font-size:12px; border-radius:20px; background:#1d2b40; padding:4px 10px }
+.Connected { color:var(--allow) }.Unavailable { color:var(--block) }.Checking { color:var(--pending) }
+code { font-size:14px; color:#bed4f7 }.actions { margin-top:24px; gap:22px; font-size:14px }
+button { border:1px solid #405372; border-radius:6px; padding:7px 12px }.module { display:flex; padding:16px 0; border-top:1px solid #293950 }.module:first-of-type,.panel .row { margin-bottom:12px }.module small { color:#aebbd0 }
+@media(max-width:760px){.shell{display:block}aside{padding:14px}.brand{padding:0 0 12px}nav{display:flex;overflow-x:auto}nav a{white-space:nowrap}.version{display:none}.content{padding:20px}.panel{padding:16px}}
