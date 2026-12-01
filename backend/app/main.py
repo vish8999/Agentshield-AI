@@ -10,6 +10,12 @@ from pydantic import BaseModel
 
 from .config import FRONTEND_ORIGIN
 from .api.company import router
+from .api.chat import router as chat_router
+from .api.security import router as security_router, session_boundary
+from .agents import gemini
+from .models.chat import Run
+from .models.company import now
+from sqlalchemy import update
 from .database import company
 from .tools.registry import catalog
 
@@ -17,16 +23,23 @@ from .tools.registry import catalog
 @asynccontextmanager
 async def lifespan(app):
     company.initialize(company.engine)
+    with Session(company.engine) as db:
+        db.execute(update(Run).where(Run.status == "processing").values(
+            status="failed", ended_at=now(), error="API restarted during this run."))
+        db.commit()
     yield
 
 
 app = FastAPI(title="AgentShield AI", version="0.1.0", lifespan=lifespan)
 app.include_router(router)
+app.include_router(chat_router)
+app.include_router(security_router)
+app.middleware("http")(session_boundary)
 local_origins = [FRONTEND_ORIGIN]
 if FRONTEND_ORIGIN == "http://localhost:5173":
     local_origins.append("http://127.0.0.1:5173")
 app.add_middleware(CORSMiddleware, allow_origins=local_origins,
-                   allow_methods=["GET"], allow_headers=["Accept"])
+                   allow_credentials=True, allow_methods=["GET", "POST", "DELETE"], allow_headers=["Accept", "Content-Type","X-Admin-Token"])
 
 
 class ProjectInfo(BaseModel):
@@ -42,6 +55,8 @@ class Health(BaseModel):
 class SystemStatus(BaseModel):
     backend: str
     ai_agent: str
+    gemini_configured: bool
+    provider_connectivity_verified: bool
     security_gateway: str
     database: str
     tool_registry: str
@@ -67,6 +82,7 @@ def health() -> Health:
 @app.get("/api/system/status")
 def system_status(db: Session = Depends(company.session)) -> SystemStatus:
     db.execute(select(1))
-    return SystemStatus(backend="running", ai_agent="not_implemented",
-                        security_gateway="not_implemented", database="connected",
+    return SystemStatus(backend="running", ai_agent="implemented", gemini_configured=gemini.configured(),
+                        provider_connectivity_verified=gemini.verified,
+                        security_gateway="implemented", database="connected",
                         tool_registry="ready" if catalog() else "empty", approval_workflow="not_implemented")

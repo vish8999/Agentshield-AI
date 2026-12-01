@@ -31,5 +31,5 @@ def executor(engine):
 def synthetic_executor(engine, monkeypatch):
     # Only this isolated test fixture substitutes the future authorization step.
     from app.services import executor
-    monkeypatch.setattr(executor, "authorize", lambda info, arguments: None)
+    monkeypatch.setattr(executor.gateway, "assess", lambda *args: ["isolated-handler-test"])
     return ToolExecutor(engine)

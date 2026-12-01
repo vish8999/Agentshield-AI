@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+.playground { display:grid; grid-template-columns:minmax(135px,1fr) minmax(240px,2.4fr) minmax(170px,1.1fr); gap:12px }
+.playground .panel { min-width:0; padding:14px; align-self:start; overflow-wrap:anywhere }
+.playground button { margin:8px 0; text-align:left }
+.playground button:disabled { opacity:.55 }
+.transcript { max-height:48vh; overflow:auto }
+.bubble { padding:10px 12px; margin:12px 0; background:#19293c; border-radius:8px }
+.bubble.user { background:#1d3453; margin-left:12% }
+.bubble strong { text-transform:capitalize }
+.bubble pre { overflow:auto; padding:8px; background:#0d1422 }
+.chat-body textarea { width:100%; min-height:84px; background:#0d1829; border:1px solid #405372; border-radius:8px; padding:10px }
+.processing { color:#ffd786 }.succeeded { color:#80e3af }.failed { color:#ffa6a9 }
+@media(max-width:1080px){.playground{grid-template-columns:1fr}.playground .panel{margin-top:12px}}
+
 main { min-width:0 }
 .filters,.tool-grid { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0 }
 .filters label,th,dt { text-transform:capitalize }

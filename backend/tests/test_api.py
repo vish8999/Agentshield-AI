@@ -17,11 +17,13 @@ def test_health():
     assert response.json() == {"status": "healthy"}
 
 
-def test_system_status():
+def test_system_status(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     response = client.get("/api/system/status")
     assert response.status_code == 200
     assert response.json() == {
-        "backend": "running", "ai_agent": "not_implemented",
-        "security_gateway": "not_implemented", "database": "connected",
+        "backend": "running", "ai_agent": "implemented",
+        "gemini_configured": False, "provider_connectivity_verified": False,
+        "security_gateway": "implemented", "database": "connected",
         "tool_registry": "ready", "approval_workflow": "not_implemented",
     }

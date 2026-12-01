@@ -20,7 +20,7 @@ def test_seed_preserves_changes(engine, client):
         db.commit()
     initialize(engine)
     assert client.get("/api/company/overview").json() == dict(company="NexaCore Technologies",
-        employees=20, documents=11, emails=5, tools=14, database="connected")
+        employees=20, documents=12, emails=5, tools=14, database="connected")
     assert client.get("/api/company/employees/1").json()["designation"] == "Updated title"
 
 
@@ -44,11 +44,12 @@ def test_registry_and_browse(client):
     assert client.post("/api/tools/send_simulated_email", json={"id": 1}).status_code == 405
 
 
-def test_employee_and_document_queries(executor):
+def test_employee_and_document_queries(synthetic_executor):
+    executor=synthetic_executor
     assert len(executor.execute("list_employees", {})) == 20
     first = executor.execute("get_employee", {"id": 1})
     assert executor.execute("search_employees", {"query": first.full_name}) == [first]
-    assert len(executor.execute("list_documents", {})) == 12
+    assert len(executor.execute("list_documents", {})) == 13
     assert executor.execute("search_documents", {"query": "handbook"})[0].file_name == "employee_handbook.txt"
     with pytest.raises(ToolError, match="unavailable"):
         executor.execute("get_employee", {"id": 1000})

@@ -23,6 +23,10 @@ class ById(Args):
     id: int = Field(gt=0, le=2147483647)
 
 
+class DepartmentFilter(Args):
+    department: Department | None = None
+
+
 class Search(Args):
     query: Text
 

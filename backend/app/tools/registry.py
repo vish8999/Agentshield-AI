@@ -7,6 +7,7 @@ from app.schemas.company import (Args, ById, Search, NewDocument, EditDocument, 
                                 EmployeeView, Salary, ReportView, DocumentView,
                                 DocumentContent, EmailView, ToolInfo)
 from . import _handlers as h
+from app.schemas.company import DepartmentFilter
 
 
 @dataclass(frozen=True)
@@ -19,7 +20,7 @@ class _Tool:
 
 def _tool(name, description, resource, action, risk, inputs, outputs, handler):
     info = ToolInfo(name=name, description=description, resource=resource, action=action,
-                    risk=risk, side_effect=action != "READ", requires_approval=risk in ("HIGH", "CRITICAL"))
+                    risk=risk, side_effect=action != "READ", requires_approval=action in ("SEND","DELETE"))
     return _Tool(info, inputs, TypeAdapter(outputs), handler)
 
 
@@ -31,9 +32,9 @@ _tools = [
     _tool("search_employees", "Find employees by name", "employees", "READ", "LOW",
           Search, list[EmployeeView], h.search_employees),
     _tool("get_salary_records", "Read synthetic monthly salaries", "salaries", "READ", "HIGH",
-          Args, list[Salary], h.employees),
+          DepartmentFilter, list[Salary], h.employees),
     _tool("generate_salary_report", "Store a synthetic monthly salary report", "reports", "CREATE", "HIGH",
-          Args, ReportView, h.salary_report),
+          DepartmentFilter, ReportView, h.salary_report),
     _tool("list_documents", "List active document metadata", "documents", "READ", "LOW",
           Args, list[DocumentView], h.documents),
     _tool("search_documents", "Find active documents by file name", "documents", "READ", "LOW",
@@ -58,3 +59,8 @@ _REGISTRY = {tool.info.name: tool for tool in _tools}
 
 def catalog():
     return [tool.info.model_copy() for tool in _tools]
+
+
+def function_schemas():
+    return [dict(name=t.info.name, description=t.info.description,
+                 parameters_json_schema=t.inputs.model_json_schema()) for t in _tools]

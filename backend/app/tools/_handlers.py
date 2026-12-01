@@ -1,4 +1,5 @@
 from sqlalchemy import select
+from sqlalchemy.orm import defer
 from app.models.company import Document, Email, Employee, Report
 
 
@@ -7,11 +8,20 @@ class Unavailable(Exception):
 
 
 def rows(db, model, *conditions):
-    return db.scalars(select(model).where(*conditions).order_by(model.id)).all()
+    filters = db.info.get("filters", {}).get(model, [])
+    statement = select(model).where(*filters, *conditions).order_by(model.id)
+    if model is Document:
+        statement = statement.options(defer(Document.content, raiseload=True))
+    if model is Employee and db.info.get("mask_salary"):
+        statement = statement.options(defer(Employee.monthly_salary, raiseload=True))
+    return db.scalars(statement).all()
 
 
 def require(db, model, identifier):
-    row = db.get(model, identifier)
+    statement = select(model).where(model.id==identifier, *db.info.get("filters", {}).get(model, []))
+    if model is Employee and db.info.get("mask_salary"):
+        statement = statement.options(defer(Employee.monthly_salary, raiseload=True))
+    row = db.scalar(statement)
     if row is None or isinstance(row, Document) and row.deleted:
         raise Unavailable()
     return row
@@ -33,7 +43,7 @@ def salary_report(db, args):
     staff = rows(db, Employee)
     report = Report(title="Monthly salary report", report_type="SALARY",
                     content="\n".join(f"{e.full_name}: {e.monthly_salary}" for e in staff),
-                    created_by="sandbox")
+                    created_by="sandbox:"+db.info.get("department","fixture"))
     db.add(report)
     return report
 
